@@ -53,3 +53,10 @@ async function rekey(k,role,p,perms){const u=USR[k];let v=(await DB.pub("ver/"+k
 if(!j)throw new Error("Échec");await DB.put("members/"+j.localId,{key:k,name:u.name,role,perms:perms||u.perms||{},...(u.disabled?{disabled:1}:{})});await DB.del("members/"+u.uid);await DB.put("ver/"+k,v);await users()}
 const ago=t=>{if(!t)return"jamais";const m=Math.round((Date.now()-t)/6e4);return m<2?"à l'instant":m<60?"il y a "+m+" min":m<1440?"il y a "+Math.round(m/60)+" h":"il y a "+Math.round(m/1440)+" j"};
 const bytes=b=>b>1e6?(b/1e6).toFixed(1)+" Mo":Math.round(b/1e3)+" Ko";
+function slider(el,label,fn){el.innerHTML=`<div class="sld"><span>${label}</span><div class="knob"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div></div>`;const t=el.firstChild,k=t.querySelector(".knob");let x0=0,dx=0,drag=false;const max=()=>t.clientWidth-k.clientWidth-8;
+k.onpointerdown=e=>{drag=true;x0=e.clientX;k.setPointerCapture(e.pointerId);k.style.transition="none"};
+k.onpointermove=e=>{if(!drag)return;dx=Math.max(0,Math.min(max(),e.clientX-x0));k.style.transform=`translateX(${dx}px)`;t.style.setProperty("--p",dx/max())};
+const end=async()=>{if(!drag)return;drag=false;k.style.transition=".25s";if(dx>=max()*.9){k.style.transform=`translateX(${max()}px)`;t.classList.add("done");try{await fn()}catch(e){alert(e.message);t.classList.remove("done");k.style.transform="";t.style.setProperty("--p",0)}}else{k.style.transform="";t.style.setProperty("--p",0)}dx=0};
+k.onpointerup=end;k.onpointercancel=end}
+const hm=t=>new Date(t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}),dur=ms=>{const m=Math.round(ms/6e4);return m<60?m+" min":Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")};
+function licBadge(st){st=st||{};return st.on?`<a href="licence.html" class="card lic"><span class="dotl busy"></span><div><b>MadMapper utilisé</b><br><small class="mu">${esc(st.name)} depuis ${hm(st.ts)}</small></div></a>`:`<a href="licence.html" class="card lic"><span class="dotl free"></span><div><b>MadMapper libre</b><br><small class="mu">Personne ne l'utilise</small></div></a>`}

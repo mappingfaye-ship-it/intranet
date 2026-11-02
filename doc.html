@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chartreuse"><meta name="theme-color" content="#0b0b14"><link rel="stylesheet" href="style.css?v=4"><script>document.documentElement.dataset.theme=localStorage.theme||"sombre";try{const p=JSON.parse(localStorage.prefs||"{}"),r=document.documentElement.style;if(p.a)r.setProperty("--c1",p.a);if(p.b)r.setProperty("--c2",p.b);if(p.f)r.fontSize=p.f+"px"}catch(e){};try{const p=JSON.parse(localStorage.prefs||"{}"),r=document.documentElement.style;if(p.a)r.setProperty("--c1",p.a);if(p.b)r.setProperty("--c2",p.b);if(p.f)r.fontSize=p.f+"px"}catch(e){}</script><title>Document · Chartreuse</title></head><body>
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chartreuse"><meta name="theme-color" content="#0b0b14"><link rel="stylesheet" href="style.css?v=5"><script>document.documentElement.dataset.theme=localStorage.theme||"sombre";try{const p=JSON.parse(localStorage.prefs||"{}"),r=document.documentElement.style;if(p.a)r.setProperty("--c1",p.a);if(p.b)r.setProperty("--c2",p.b);if(p.f)r.fontSize=p.f+"px"}catch(e){}</script><title>Document · Chartreuse</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"></head><body>
 <main style="max-width:900px"><input id="ti" style="font-size:1.3rem;font-weight:700" placeholder="Titre">
 <div class="tb noprint" id="tb">
 <button onmousedown="event.preventDefault()" onclick="c('undo')">↶</button><button onmousedown="event.preventDefault()" onclick="c('redo')">↷</button>
@@ -12,7 +12,7 @@
 <button onmousedown="event.preventDefault()" onclick="c('insertHorizontalRule')">―</button><button onmousedown="event.preventDefault()" onclick="c('removeFormat')">⌫ Format</button>
 <button onclick="exp()">⬇️ .doc</button><button onclick="window.print()">🖨️ PDF</button></div>
 <div id="ed" contenteditable="true"></div><small class="mu noprint"><span id="st"></span> · <span id="wc"></span></small></main>
-<script src="config.js?v=4"></script><script src="data.js?v=4"></script><script src="auth.js?v=4"></script><script src="office.js?v=4"></script><script>
+<script src="config.js?v=5"></script><script src="data.js?v=5"></script><script src="auth.js?v=5"></script><script src="office.js?v=5"></script><script>
 const $=i=>document.getElementById(i);let me,id,M,ro=false;
 const c=(a,v)=>{if(!ro){document.execCommand(a,false,v||null);sv()}};
 const sv=debounce(()=>ofSave(id,{...M,t:$("ti").value||M.t},{h:clean($("ed").innerHTML)}));

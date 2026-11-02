@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chartreuse"><meta name="theme-color" content="#0b0b14"><link rel="stylesheet" href="style.css?v=5"><script>document.documentElement.dataset.theme=localStorage.theme||"sombre";try{const p=JSON.parse(localStorage.prefs||"{}"),r=document.documentElement.style;if(p.a)r.setProperty("--c1",p.a);if(p.b)r.setProperty("--c2",p.b);if(p.f)r.fontSize=p.f+"px"}catch(e){}</script><title>MadMapper · La Chartreuse</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"></head><body>
+<main><h1 class="grad">MadMapper</h1><p class="sub">Une seule licence pour toute l'équipe.</p>
+<div id="hero"></div><div id="act"></div><div id="hist"></div></main>
+<script src="config.js?v=5"></script><script src="data.js?v=5"></script><script src="auth.js?v=5"></script><script>
+const $=i=>document.getElementById(i);let me,st={on:false},CR=null,tok=0;
+const can=()=>me.role=="admin"||(me.perms||{}).madmapper;
+boot("l").then(s=>{me=s;DB.watch("licence/status",o=>{st=o||{on:false};draw()},3000);setInterval(()=>{const e=$("du");if(e&&st.on)e.textContent=dur(Date.now()-st.ts)},30000)});
+async function draw(){const my=++tok,busy=!!st.on,mine=busy&&st.by==me.key;let stale=false;
+if(busy&&!mine){try{const p=await DB.get("presence/"+st.by);stale=!p||Date.now()-p.ts>1800000}catch(e){}}
+if(my!=tok)return;
+$("hero").innerHTML=`<div class="card hero ${busy?"busy":"free"}"><div class="pulse"></div><div><h2>${busy?(mine?"Tu utilises MadMapper":"MadMapper est utilisé"):"MadMapper est libre"}</h2><p class="mu">${busy?`${esc(st.name)} · depuis ${hm(st.ts)} (<span id="du">${dur(Date.now()-st.ts)}</span>)`:"Personne ne l'utilise en ce moment."}</p></div></div>`;
+const a=$("act");
+if(!can())a.innerHTML='<div class="card"><p class="mu">Tu vois l\'état de la licence. Pour l\'utiliser, demande l\'accès à un administrateur.</p></div>';
+else if(!busy){a.innerHTML='<div class="card"><p class="mu" style="margin-bottom:14px">Glisse pour réserver la licence et afficher les identifiants.</p><div id="sl"></div></div>';slider($("sl"),"Glisser pour activer MadMapper",take)}
+else if(mine){try{CR=await DB.get("creds")}catch(e){CR=null}if(my!=tok)return;a.innerHTML=credsHTML()+'<div class="card"><p class="mu" style="margin-bottom:14px">Quand tu as fini, libère la licence pour les autres.</p><div id="sl"></div></div>';slider($("sl"),"Glisser pour libérer la licence",release)}
+else if(stale){a.innerHTML=`<div class="card"><p class="mu" style="margin-bottom:14px">${esc(st.name)} est inactif depuis plus de 30 min : tu peux reprendre la licence.</p><div id="sl"></div></div>`;slider($("sl"),"Glisser pour reprendre",take)}
+else a.innerHTML=`<div class="card"><p class="mu">Attends que ${esc(st.name)} ait terminé. Cette page se met à jour toute seule.</p></div>`;
+hist(my)}
+function credsHTML(){if(!CR)return '<div class="card"><p class="mu">Les identifiants n\'ont pas encore été renseignés par un administrateur.</p></div>';
+const f=[["Utilisateur",CR.user],["E-mail",CR.email],["Mot de passe",CR.pwd]];window.F=f.map(x=>x[1]||"");
+return '<div class="card"><h2>Identifiants</h2>'+f.map((x,i)=>`<div class="cred"><div><small>${x[0]}</small><b id="f${i}">${i==2?"••••••••••":esc(x[1]||"—")}</b></div><span style="display:flex;gap:6px">${i==2?'<button class="g" onclick="eye()">👁</button>':""}<button class="g" onclick="cp(${i},this)">Copier</button></span></div>`).join("")+"</div>"}
+let shown=false;function eye(){shown=!shown;$("f2").textContent=shown?F[2]:"••••••••••"}
+async function cp(i,b){try{await navigator.clipboard.writeText(F[i]);b.textContent="Copié ✓";setTimeout(()=>b.textContent="Copier",1500)}catch(e){alert("Copie impossible : "+F[i])}}
+async function take(){const v={on:true,by:me.key,name:me.name,ts:Date.now()};try{await DB.put("licence/status",v)}catch(e){st=await DB.get("licence/status").catch(()=>null)||{on:false};draw();throw new Error("Impossible : la licence vient d'être prise par quelqu'un d'autre.")}
+DB.put("licence/log/"+DB.id(),{n:me.name,a:"a activé",ts:Date.now()}).catch(()=>{});st=v;draw()}
+async function release(){const v={on:false,by:"",name:"",ts:Date.now()};await DB.put("licence/status",v);DB.put("licence/log/"+DB.id(),{n:me.name,a:"a libéré",ts:Date.now()}).catch(()=>{});st=v;shown=false;draw()}
+async function hist(my){if(!can())return $("hist").innerHTML="";try{const o=await DB.last("licence/log",8);if(my!=tok)return;const a=Object.values(o||{}).sort((x,y)=>y.ts-x.ts);$("hist").innerHTML=a.length?'<div class="card"><h2>Historique</h2>'+a.map(v=>`<div class="row"><div><b>${esc(v.n)}</b> ${esc(v.a)}</div><small class="mu">${new Date(v.ts).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</small></div>`).join("")+"</div>":""}catch(e){}}
+</script></body></html>
