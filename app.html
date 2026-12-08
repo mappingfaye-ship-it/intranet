@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Chartreuse</title><meta name="theme-color" content="#070b08"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chartreuse">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>try{const p=JSON.parse(localStorage.cprefs||"{}"),d=document.documentElement;d.dataset.theme=p.theme=="jour"?"jour":p.theme=="auto"&&matchMedia("(prefers-color-scheme: light)").matches?"jour":"nuit";d.dataset.accent=p.accent||"chartreuse"}catch(e){}</script>
+</head><body>
+<div class="bg"><i></i><i></i><i></i></div>
+<div class="app" id="app" data-view="list">
+ <nav class="rail glass" id="rail"></nav>
+ <aside class="pane list glass" id="list">
+  <div class="ph"><h1 id="ttl">Discussions</h1></div>
+  <div class="srch"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="q" placeholder="Rechercher un pseudo" autocomplete="off"></div>
+  <div class="scr" id="scr"></div>
+ </aside>
+ <section class="chat glass" id="chat"><div class="empty" style="margin:auto"><div style="width:72px;margin:0 auto 14px" id="elogo"></div><h2 class="serif" style="font-size:1.8rem;color:var(--tx);font-weight:400">Vos messages</h2><p>Choisissez une discussion ou ajoutez quelqu'un par son pseudo.</p></div></section>
+ <aside class="pane infp glass" id="infp"></aside>
+</div>
+<nav class="bot glass" id="bot"></nav>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="config.js"></script><script src="icons.js"></script><script src="core.js"></script><script src="app.js"></script>
+</body></html>
