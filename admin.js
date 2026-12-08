@@ -33,7 +33,7 @@ function initMap(){
   const box=$("#map");if(!box)return;
   if(!window.L){box.innerHTML='<div class="empty">Carte indisponible (bibliothèque Leaflet non chargée).</div>';return}
   map=L.map(box,{worldCopyJump:true,minZoom:2}).setView([46.6,2.5],5);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{attribution:'&copy; OpenStreetMap, &copy; CARTO',maxZoom:19}).addTo(map);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:'&copy; OpenStreetMap',maxZoom:19}).addTo(map);
   setTimeout(()=>{if(map)map.invalidateSize()},150);
   const pts=[],no=[];
   Object.keys(U).forEach(u=>{

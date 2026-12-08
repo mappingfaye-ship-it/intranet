@@ -317,3 +317,29 @@ svg.logo{width:100%;height:auto;display:block}
   .picker{left:8px;right:8px;bottom:74px;max-height:52dvh}
   .cin .ib{width:38px;height:38px}
 }
+
+#stories{display:flex;gap:10px;overflow-x:auto;padding:8px 4px;flex:none}
+#stories button{flex:none;width:60px;min-height:66px;background:none;border:0;color:var(--tx);font-size:1.5rem;cursor:pointer}
+#stories small{display:block;font-size:.7rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stories .has .av{box-shadow:0 0 0 3px #ff6bd6}
+.simg{display:block;width:100%;max-height:65vh;object-fit:contain}
+.sbar{height:3px;margin:8px 0}.sbar i{display:block;height:100%;background:var(--tx);animation:fill 5s linear}
+@keyframes fill{from{width:0}to{width:100%}}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.cal i{font-style:normal;padding:6px 0;border-radius:9px}.cal .ok{background:linear-gradient(135deg,#ffb36b,#ff6b8a);color:#111}
+.gl{display:flex;gap:8px;margin-top:14px;font-size:.85rem}.gl input{width:auto}
+.nitro{position:relative;overflow:hidden;height:110px;border-radius:18px;display:grid;place-items:center;color:#fff;font-size:2rem;background:linear-gradient(120deg,#5865f2,#eb459e,#5ee1d6,#5865f2);background-size:300%;animation:flow 6s linear infinite}
+.nitro.gold{background-image:linear-gradient(120deg,#8a5a00,#ffd45e,#ff6b3d,#8a5a00)}
+.nitro s{position:absolute;bottom:-8px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 10px 3px #fff;animation:rise 3s ease-in infinite}
+.nitro s:nth-of-type(1){left:8%}.nitro s:nth-of-type(2){left:20%;animation-delay:1.2s}.nitro s:nth-of-type(3){left:32%;animation-delay:.4s}.nitro s:nth-of-type(4){left:45%;animation-delay:2s}.nitro s:nth-of-type(5){left:58%;animation-delay:.8s}.nitro s:nth-of-type(6){left:70%;animation-delay:1.7s}.nitro s:nth-of-type(7){left:82%;animation-delay:.2s}.nitro s:nth-of-type(8){left:92%;animation-delay:2.4s}
+@keyframes flow{to{background-position:300% 0}}
+@keyframes rise{to{transform:translateY(-130px) scale(.2);opacity:0}}
+.leaflet-tile{filter:invert(1) hue-rotate(180deg) brightness(.95)}
+.bg i{animation:none!important}
+@media(max-width:760px){
+ .glass{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background-color:var(--bg,#0d130f)}
+ input,textarea{font-size:16px!important}
+ .md{width:100%!important;max-height:90dvh;overflow:auto}
+ .tabs{flex-wrap:nowrap;overflow-x:auto}
+}
+@media(prefers-reduced-motion:reduce){.nitro,.nitro s{animation:none}}
