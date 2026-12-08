@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chartreuse · Messagerie</title><meta name="description" content="Chartreuse, la messagerie claire : discussions privées, groupes, notes, sondages et fichiers.">
+<meta name="theme-color" content="#070b08"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Chartreuse">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>try{const p=JSON.parse(localStorage.cprefs||"{}"),d=document.documentElement;d.dataset.theme=p.theme=="jour"?"jour":p.theme=="auto"&&matchMedia("(prefers-color-scheme: light)").matches?"jour":"nuit";d.dataset.accent=p.accent||"chartreuse"}catch(e){}</script>
+</head><body class="scroll">
+<div class="bg"><i></i><i></i><i></i></div>
+<main class="au">
+ <section class="hero">
+  <div id="brand" style="width:64px"></div>
+  <h1>Parlez.<br><span class="grad">Simplement.</span></h1>
+  <p>Des discussions privées, des groupes, des notes qui durent 25 heures et des fichiers qui se glissent d'un geste. Une messagerie claire, rapide, qui garde la connexion sur votre appareil.</p>
+  <div class="ft">
+   <div class="glass"><b>Discussions &amp; groupes</b><small>En privé ou à plusieurs</small></div>
+   <div class="glass"><b>Amis par pseudo</b><small>Demandes, suggestions, ajout rapide</small></div>
+   <div class="glass"><b>Réponses &amp; réactions</b><small>Sondages, mentions, GIF</small></div>
+   <div class="glass"><b>Vous gardez la main</b><small>Confirmations de lecture au choix</small></div>
+  </div>
+ </section>
+ <section class="bx glass">
+  <div class="tg"><button id="tl" class="on">Connexion</button><button id="ts">Créer un compte</button></div>
+  <form id="f" autocomplete="on" novalidate>
+   <div id="fn" hidden><label class="f" for="pn">Prénom</label><input id="pn" autocomplete="given-name" maxlength="19"><label class="f" for="nf">Nom</label><input id="nf" autocomplete="family-name" maxlength="19"></div>
+   <div id="fe"><label class="f" for="em">Adresse e-mail</label><input id="em" type="email" autocomplete="email" placeholder="vous@exemple.fr"></div>
+   <div id="fp" hidden><label class="f" for="ps">Pseudo</label><input id="ps" autocomplete="username" maxlength="20" placeholder="3 à 20 caractères : lettres, chiffres, _ . -" autocapitalize="off" spellcheck="false"></div>
+   <div id="fw"><label class="f" for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+   <label id="fc" hidden style="display:none;gap:10px;margin-top:16px;font-size:.85rem;color:var(--mu);align-items:flex-start"><input type="checkbox" id="ck" style="margin-top:3px"><span>J'accepte les <a href="legal.html" target="_blank">conditions d'utilisation et la politique de confidentialité</a>.</span></label>
+   <div class="er" id="er" role="alert"></div>
+   <button class="btn pri" id="go" style="width:100%;margin-top:8px" type="submit">Se connecter</button>
+   <div class="fl"><a href="#" id="fg">Mot de passe oublié</a><a href="legal.html">Mentions légales</a></div>
+  </form>
+ </section>
+</main>
+<script>addEventListener("error",e=>{const b=document.getElementById("er");if(b&&e.message)b.textContent="Erreur du site : "+e.message})</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="config.js"></script><script src="icons.js"></script><script src="core.js"></script>
+<script>
+$("#brand").innerHTML=LOGO;
+let mode="in",busy=false;const er=m=>{$("#er").className="er";$("#er").textContent=m||""};
+const q=new URLSearchParams(location.search);
+function setMode(m){mode=m;er();$("#tl").className=m=="in"?"on":"";$("#ts").className=m=="up"?"on":"";$("#fp").hidden=m!="up"&&m!="finish";$("#fn").hidden=m=="in";$("#fc").style.display=m=="up"||m=="finish"?"flex":"none";$("#fe").hidden=m=="finish";$("#fw").hidden=m=="finish";$("#pw").autocomplete=m=="up"?"new-password":"current-password";$("#go").textContent=m=="in"?"Se connecter":m=="up"?"Créer mon compte":"Terminer mon profil";$("#fg").style.visibility=m=="in"?"visible":"hidden"}
+$("#tl").onclick=()=>setMode("in");$("#ts").onclick=()=>setMode("up");
+if(q.get("b")=="ip")er("Accès refusé depuis ce réseau.");
+if(q.get("finish")){setMode("finish")}
+auth.onAuthStateChanged(async u=>{if(!u||busy)return;try{const s=await R("users/"+u.uid).once("value");if(s.exists()){await logSession(u.uid);location.replace("app.html")}else setMode("finish")}catch(e){er("Ce compte est suspendu.")}});
+$("#fg").onclick=async e=>{e.preventDefault();const m=$("#em").value.trim();if(!m)return er("Saisis ton adresse e-mail puis clique sur « Mot de passe oublié ».");try{await auth.sendPasswordResetEmail(m);$("#er").className="er okm";$("#er").textContent="Si ce compte existe, un e-mail de réinitialisation vient d'être envoyé."}catch(x){er(frErr(x))}};
+async function claimProfile(u,email,pseudo,name){const pl=pseudo.toLowerCase();await R("usernames/"+pl).set(u.uid);try{await R("users/"+u.uid).set({pseudo,pseudoLower:pl,name,bio:"",created:TS,prefs:{receipts:true,presence:true,typing:true,theme:"auto",accent:"chartreuse"}});await R("private/"+u.uid).set({email:email.toLowerCase(),created:TS})}catch(e){await R("usernames/"+pl).remove().catch(()=>{});throw e}}
+$("#f").onsubmit=async e=>{e.preventDefault();if(busy)return;er();busy=true;$("#go").disabled=true;
+try{
+ if(await ipBanned())throw{message:"Accès refusé depuis ce réseau."};
+ const em=$("#em").value.trim(),pw=$("#pw").value,ps=$("#ps").value.trim();
+ if(mode=="in"){if(!em||!pw)throw{message:"Renseigne ton e-mail et ton mot de passe."};await auth.signInWithEmailAndPassword(em,pw);const s=await R("users/"+auth.currentUser.uid).once("value").catch(()=>{throw{message:"Ce compte est suspendu."}});if(!s.exists()){busy=false;return setMode("finish")}await logSession(auth.currentUser.uid);location.replace("app.html");return}
+ if(!/^[A-Za-z0-9_.-]{3,20}$/.test(ps))throw{message:"Pseudo invalide : 3 à 20 caractères (lettres, chiffres, _ . -)."};
+ const name=($("#pn").value.trim()+" "+$("#nf").value.trim()).trim();
+ if(!$("#pn").value.trim()||!$("#nf").value.trim())throw{message:"Renseigne ton prénom et ton nom."};
+ if(!$("#ck").checked)throw{message:"Accepte les conditions pour continuer."};
+ if(await R("usernames/"+ps.toLowerCase()).once("value").then(s=>s.exists()))throw{message:"Ce pseudo est déjà pris."};
+ if(mode=="up"){if(!em)throw{message:"Adresse e-mail requise."};if(pw.length<8)throw{code:"auth/weak-password"};
+  const c=await auth.createUserWithEmailAndPassword(em,pw);
+  try{await claimProfile(c.user,em,ps,name)}catch(x){await c.user.delete().catch(()=>{});throw{message:"Inscription impossible avec ces informations."}}
+ }else{const u=auth.currentUser;try{await claimProfile(u,u.email,ps,name)}catch(x){throw{message:"Ce pseudo n'est pas disponible."}}}
+ await logSession(auth.currentUser.uid);location.replace("app.html");return
+}catch(x){er(frErr(x))}
+busy=false;$("#go").disabled=false};
+</script></body></html>
