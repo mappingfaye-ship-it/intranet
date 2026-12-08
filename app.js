@@ -40,7 +40,7 @@ auth.onAuthStateChanged(async u=>{
   if(!u){location.replace("index.html");return}
   if(me)return;
   try{
-    if(await ipBanned()){await auth.signOut();location.replace("index.html?b=ip");return}
+    ipBanned().then(b=>{if(b){auth.signOut().then(()=>location.replace("index.html?b=ip"))}}).catch(()=>{});
     let s;
     try{
       s=await Promise.race([
@@ -48,7 +48,10 @@ auth.onAuthStateChanged(async u=>{
         new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),9000))
       ]);
     }catch(e){
-      if(e&&e.message==="timeout"){toast("Connexion lente à Firebase, vérifie les règles Realtime Database.","err");return}
+      if(e&&e.message==="timeout"){
+        $("#scr").innerHTML=`<div class="empty"><p>Firebase ne répond pas.</p><small class="mu">Vérifie que les règles Realtime Database sont bien publiées.</small></div>`;
+        return;
+      }
       return suspended(u.uid);
     }
     if(!s.exists()){location.replace("index.html?finish=1");return}
@@ -582,7 +585,7 @@ function bind(s,o){
     const brm=$("#brm",o);if(brm)brm.onclick=async()=>{await R("banners/"+me).remove();BANP[me]=Promise.resolve(null);const pv=$("#pbanpv",o);if(pv)pv.style.backgroundImage="";toast("Bannière retirée")};
     $("#ps",o).onclick=async()=>{const n=$("#pn",o).value.trim()||MP.pseudo,b=$("#pb",o).value.trim();try{await R("users/"+me).update({name:n,bio:b});MP.name=n;MP.bio=b;UC[me]=MP;$("#rail").innerHTML=railHTML();hydrateAv($("#rail"));toast("Profil enregistré")}catch(e){toast("Enregistrement impossible","err")}}
   }
-  if(s=="priv")$("#bll",o).onclick=async()=>{const ids=Object.keys(BL);await Promise.all(ids.map(userOf));const m=modal(`<h2>Personnes bloquées</h2>${ids.map(u=>`<div class="st"><span>${esc(nm(u))} <small class="mu">@${esc(UC[u]?.pseudo||"")}</small></span><button class="btn sm" data-act="unblock" data-u="${u}">Débloquer</button></div>`).join("")||'<p class="mu">Personne n'est bloqué.</p>'}<div class="acts"><button class="btn" id="n">Fermer</button></div>`);m.id="bll";$("#n",m).onclick=()=>m.close()};
+  if(s=="priv")$("#bll",o).onclick=async()=>{const ids=Object.keys(BL);await Promise.all(ids.map(userOf));const m=modal(`<h2>Personnes bloquées</h2>${ids.map(u=>`<div class="st"><span>${esc(nm(u))} <small class="mu">@${esc(UC[u]?.pseudo||"")}</small></span><button class="btn sm" data-act="unblock" data-u="${u}">Débloquer</button></div>`).join("")||'<p class="mu">Personne n’est bloqué.</p>'}<div class="acts"><button class="btn" id="n">Fermer</button></div>`);m.id="bll";$("#n",m).onclick=()=>m.close()};
   if(s=="compte"){
     const addUrl=location.origin+location.pathname.replace(/[^/]*$/,"")+"app.html?add="+MP.pseudo;
     const cv=$("#qrc",o);if(cv){try{renderQRCanvas(cv,addUrl,"@"+MP.pseudo)}catch(e){}}
