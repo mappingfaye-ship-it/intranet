@@ -261,9 +261,7 @@ function listen(){const c=cur,base=R("msgs/"+c),q=base.limitToLast(60);let t;con
 async function loadOlder(){const ks=Object.keys(M).sort();if(!ks.length)return;listen.busy=1;try{const s=await R("msgs/"+cur).orderByKey().endBefore(ks[0]).limitToLast(40).once("value"),o=s.val()||{};hasOlder=Object.keys(o).length>=40;const ms=$("#ms"),h=ms.scrollHeight;Object.assign(M,o);renderMsgs(true);ms.scrollTop=ms.scrollHeight-h}finally{listen.busy=0}}
 
 const IMGU=/^https?:\/\/\S+\.(?:gif|png|jpe?g|webp)(?:\?\S*)?$/i,GIFH=/^https?:\/\/(?:media\d*\.giphy\.com|i\.giphy\.com|media\.tenor\.com|c\.tenor\.com)\/\S+$/i;
-function fmt(t){let s=esc(t);s=s.replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*
-]+)\*\*/g,"<b>$1</b>").replace(/(^|[\s(])\*([^*
-]+)\*/g,"$1<i>$2</i>");s=s.replace(/(https?:\/\/[^\s<]+)/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);return s.replace(/(^|[\s(])@([A-Za-z0-9_.-]{3,20})/g,(x,a,p)=>MENT[p.toLowerCase()]?`${a}<span class="mn">@${p}</span>`:x)}
+function fmt(t){let s=esc(t);s=s.replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/(^|[\s(])\*([^*\n]+)\*/g,"$1<i>$2</i>");s=s.replace(/(https?:\/\/[^\s<]+)/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);return s.replace(/(^|[\s(])@([A-Za-z0-9_.-]{3,20})/g,(x,a,p)=>MENT[p.toLowerCase()]?`${a}<span class="mn">@${p}</span>`:x)}
 function attInner(a,url){
   if(!url)return`<div class="fc">${I("file",24)}<div><b>${esc(a.n)}</b><small>${bytes(a.sz||0)}</small></div></div>`;
   if(/^image\//.test(a.t))return`<img class="media" src="${url}" alt="${esc(a.n)}" data-act="lb" data-s="${url}">`;
