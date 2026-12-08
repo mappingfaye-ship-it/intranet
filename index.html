@@ -27,7 +27,7 @@
    <div id="fe"><label class="f" for="em">Adresse e-mail</label><input id="em" type="email" autocomplete="email" placeholder="vous@exemple.fr"></div>
    <div id="fp" hidden><label class="f" for="ps">Pseudo</label><input id="ps" autocomplete="username" maxlength="20" placeholder="3 à 20 caractères : lettres, chiffres, _ . -" autocapitalize="off" spellcheck="false"></div>
    <div id="fw"><label class="f" for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="current-password" placeholder="••••••••"></div>
-   <label id="fc" hidden style="display:none;gap:10px;margin-top:16px;font-size:.85rem;color:var(--mu);align-items:flex-start"><input type="checkbox" id="ck" style="margin-top:3px"><span>J'accepte les <a href="legal.html" target="_blank">conditions d'utilisation et la politique de confidentialité</a>.</span></label>
+   <label id="fc" hidden style="display:none;gap:10px;margin-top:16px;font-size:.85rem;color:var(--mu);align-items:flex-start;cursor:pointer"><input type="checkbox" id="ck" style="width:16px;height:16px;min-width:16px;margin-top:3px;accent-color:var(--a,#a3e635);cursor:pointer;appearance:auto;-webkit-appearance:checkbox"><span>J'accepte les <a href="legal.html" target="_blank">conditions d'utilisation et la politique de confidentialité</a>.</span></label>
    <div class="er" id="er" role="alert"></div>
    <button class="btn pri" id="go" style="width:100%;margin-top:8px" type="submit">Se connecter</button>
    <div class="fl"><a href="#" id="fg">Mot de passe oublié</a><a href="legal.html">Mentions légales</a></div>
@@ -43,7 +43,7 @@
 $("#brand").innerHTML=LOGO;
 let mode="in",busy=false;const er=m=>{$("#er").className="er";$("#er").textContent=m||""};
 const q=new URLSearchParams(location.search);
-function setMode(m){mode=m;er();$("#tl").className=m=="in"?"on":"";$("#ts").className=m=="up"?"on":"";$("#fp").hidden=m!="up"&&m!="finish";$("#fn").hidden=m=="in";$("#fc").style.display=m=="up"||m=="finish"?"flex":"none";$("#fe").hidden=m=="finish";$("#fw").hidden=m=="finish";$("#pw").autocomplete=m=="up"?"new-password":"current-password";$("#go").textContent=m=="in"?"Se connecter":m=="up"?"Créer mon compte":"Terminer mon profil";$("#fg").style.visibility=m=="in"?"visible":"hidden"}
+function setMode(m){mode=m;er();$("#tl").className=m=="in"?"on":"";$("#ts").className=m=="up"?"on":"";$("#fp").hidden=m!="up"&&m!="finish";$("#fn").hidden=m=="in";$("#fc").hidden=m=="in";$("#fc").style.display=m=="up"||m=="finish"?"flex":"none";$("#fe").hidden=m=="finish";$("#fw").hidden=m=="finish";$("#pw").autocomplete=m=="up"?"new-password":"current-password";$("#go").textContent=m=="in"?"Se connecter":m=="up"?"Créer mon compte":"Terminer mon profil";$("#fg").style.visibility=m=="in"?"visible":"hidden"}
 $("#tl").onclick=()=>setMode("in");$("#ts").onclick=()=>setMode("up");
 if(q.get("b")=="ip")er("Accès refusé depuis ce réseau.");
 if(q.get("finish")){setMode("finish")}
