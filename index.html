@@ -23,6 +23,7 @@
  <section class="bx glass">
   <div class="tg"><button id="tl" class="on">Connexion</button><button id="ts">Créer un compte</button></div>
   <form id="f" autocomplete="on" novalidate>
+   <div id="fn" hidden><label class="f" for="pn">Prénom</label><input id="pn" autocomplete="given-name" maxlength="19"><label class="f" for="nf">Nom</label><input id="nf" autocomplete="family-name" maxlength="19"></div>
    <div id="fe"><label class="f" for="em">Adresse e-mail</label><input id="em" type="email" autocomplete="email" placeholder="vous@exemple.fr"></div>
    <div id="fp" hidden><label class="f" for="ps">Pseudo</label><input id="ps" autocomplete="username" maxlength="20" placeholder="3 à 20 caractères : lettres, chiffres, _ . -" autocapitalize="off" spellcheck="false"></div>
    <div id="fw"><label class="f" for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="current-password" placeholder="••••••••"></div>
@@ -33,6 +34,7 @@
   </form>
  </section>
 </main>
+<script>addEventListener("error",e=>{const b=document.getElementById("er");if(b&&e.message)b.textContent="Erreur du site : "+e.message})</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -41,25 +43,27 @@
 $("#brand").innerHTML=LOGO;
 let mode="in",busy=false;const er=m=>{$("#er").className="er";$("#er").textContent=m||""};
 const q=new URLSearchParams(location.search);
-function setMode(m){mode=m;er();$("#tl").className=m=="in"?"on":"";$("#ts").className=m=="up"?"on":"";$("#fp").hidden=m!="up"&&m!="finish";$("#fc").style.display=m=="up"||m=="finish"?"flex":"none";$("#fe").hidden=m=="finish";$("#fw").hidden=m=="finish";$("#pw").autocomplete=m=="up"?"new-password":"current-password";$("#go").textContent=m=="in"?"Se connecter":m=="up"?"Créer mon compte":"Terminer mon profil";$("#fg").style.visibility=m=="in"?"visible":"hidden"}
+function setMode(m){mode=m;er();$("#tl").className=m=="in"?"on":"";$("#ts").className=m=="up"?"on":"";$("#fp").hidden=m!="up"&&m!="finish";$("#fn").hidden=m=="in";$("#fc").style.display=m=="up"||m=="finish"?"flex":"none";$("#fe").hidden=m=="finish";$("#fw").hidden=m=="finish";$("#pw").autocomplete=m=="up"?"new-password":"current-password";$("#go").textContent=m=="in"?"Se connecter":m=="up"?"Créer mon compte":"Terminer mon profil";$("#fg").style.visibility=m=="in"?"visible":"hidden"}
 $("#tl").onclick=()=>setMode("in");$("#ts").onclick=()=>setMode("up");
 if(q.get("b")=="ip")er("Accès refusé depuis ce réseau.");
 if(q.get("finish")){setMode("finish")}
 auth.onAuthStateChanged(async u=>{if(!u||busy)return;try{const s=await R("users/"+u.uid).once("value");if(s.exists()){await logSession(u.uid);location.replace("app.html")}else setMode("finish")}catch(e){er("Ce compte est suspendu.")}});
 $("#fg").onclick=async e=>{e.preventDefault();const m=$("#em").value.trim();if(!m)return er("Saisis ton adresse e-mail puis clique sur « Mot de passe oublié ».");try{await auth.sendPasswordResetEmail(m);$("#er").className="er okm";$("#er").textContent="Si ce compte existe, un e-mail de réinitialisation vient d'être envoyé."}catch(x){er(frErr(x))}};
-async function claimProfile(u,email,pseudo){const pl=pseudo.toLowerCase();await R("usernames/"+pl).set(u.uid);try{await R("users/"+u.uid).set({pseudo,pseudoLower:pl,name:pseudo,bio:"",created:TS,prefs:{receipts:true,presence:true,typing:true,theme:"auto",accent:"chartreuse"}});await R("private/"+u.uid).set({email:email.toLowerCase(),created:TS})}catch(e){await R("usernames/"+pl).remove().catch(()=>{});throw e}}
+async function claimProfile(u,email,pseudo,name){const pl=pseudo.toLowerCase();await R("usernames/"+pl).set(u.uid);try{await R("users/"+u.uid).set({pseudo,pseudoLower:pl,name,bio:"",created:TS,prefs:{receipts:true,presence:true,typing:true,theme:"auto",accent:"chartreuse"}});await R("private/"+u.uid).set({email:email.toLowerCase(),created:TS})}catch(e){await R("usernames/"+pl).remove().catch(()=>{});throw e}}
 $("#f").onsubmit=async e=>{e.preventDefault();if(busy)return;er();busy=true;$("#go").disabled=true;
 try{
  if(await ipBanned())throw{message:"Accès refusé depuis ce réseau."};
  const em=$("#em").value.trim(),pw=$("#pw").value,ps=$("#ps").value.trim();
  if(mode=="in"){if(!em||!pw)throw{message:"Renseigne ton e-mail et ton mot de passe."};await auth.signInWithEmailAndPassword(em,pw);const s=await R("users/"+auth.currentUser.uid).once("value").catch(()=>{throw{message:"Ce compte est suspendu."}});if(!s.exists()){busy=false;return setMode("finish")}await logSession(auth.currentUser.uid);location.replace("app.html");return}
  if(!/^[A-Za-z0-9_.-]{3,20}$/.test(ps))throw{message:"Pseudo invalide : 3 à 20 caractères (lettres, chiffres, _ . -)."};
+ const name=($("#pn").value.trim()+" "+$("#nf").value.trim()).trim();
+ if(!$("#pn").value.trim()||!$("#nf").value.trim())throw{message:"Renseigne ton prénom et ton nom."};
  if(!$("#ck").checked)throw{message:"Accepte les conditions pour continuer."};
  if(await R("usernames/"+ps.toLowerCase()).once("value").then(s=>s.exists()))throw{message:"Ce pseudo est déjà pris."};
  if(mode=="up"){if(!em)throw{message:"Adresse e-mail requise."};if(pw.length<8)throw{code:"auth/weak-password"};
   const c=await auth.createUserWithEmailAndPassword(em,pw);
-  try{await claimProfile(c.user,em,ps)}catch(x){await c.user.delete().catch(()=>{});throw{message:"Inscription impossible avec ces informations."}}
- }else{const u=auth.currentUser;try{await claimProfile(u,u.email,ps)}catch(x){throw{message:"Ce pseudo n'est pas disponible."}}}
+  try{await claimProfile(c.user,em,ps,name)}catch(x){await c.user.delete().catch(()=>{});throw{message:"Inscription impossible avec ces informations."}}
+ }else{const u=auth.currentUser;try{await claimProfile(u,u.email,ps,name)}catch(x){throw{message:"Ce pseudo n'est pas disponible."}}}
  await logSession(auth.currentUser.uid);location.replace("app.html");return
 }catch(x){er(frErr(x))}
 busy=false;$("#go").disabled=false};
