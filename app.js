@@ -35,15 +35,31 @@ if(window.visualViewport){
   visualViewport.addEventListener("resize",syncVV);syncVV();
 }
 
+addEventListener("error",e=>{if(e&&e.message)toast("Erreur : "+e.message,"err")});
 auth.onAuthStateChanged(async u=>{
   if(!u){location.replace("index.html");return}
   if(me)return;
-  if(await ipBanned()){await auth.signOut();location.replace("index.html?b=ip");return}
-  let s;try{s=await R("users/"+u.uid).once("value")}catch(e){return suspended(u.uid)}
-  if(!s.exists()){location.replace("index.html?finish=1");return}
-  me=u.uid;MP=s.val();UC[me]=MP;UP[me]=Promise.resolve(MP);
-  isPrimaryAdm=isPrimaryAdmin(u);isAdm=await checkAdmin(u);
-  applyPrefs(MP.prefs);init();
+  try{
+    if(await ipBanned()){await auth.signOut();location.replace("index.html?b=ip");return}
+    let s;
+    try{
+      s=await Promise.race([
+        R("users/"+u.uid).once("value"),
+        new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),9000))
+      ]);
+    }catch(e){
+      if(e&&e.message==="timeout"){toast("Connexion lente à Firebase, vérifie les règles Realtime Database.","err");return}
+      return suspended(u.uid);
+    }
+    if(!s.exists()){location.replace("index.html?finish=1");return}
+    me=u.uid;MP=s.val();UC[me]=MP;UP[me]=Promise.resolve(MP);
+    const _prim=typeof isPrimaryAdmin==="function"?isPrimaryAdmin:isAdminUser;
+    const _chk=typeof checkAdmin==="function"?checkAdmin:async x=>isAdminUser(x);
+    isPrimaryAdm=_prim(u);isAdm=await _chk(u);
+    applyPrefs(MP.prefs);init();
+  }catch(err){
+    toast("Erreur de chargement : "+(err&&err.message||err),"err");
+  }
 });
 
 async function suspended(u){let why="";try{const b=await R("banned/"+u).once("value");why=(b.val()||{}).why||""}catch(e){}

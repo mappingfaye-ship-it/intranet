@@ -4,8 +4,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="style.css">
-<script>try{const p=JSON.parse(localStorage.cprefs||"{}"),d=document.documentElement;d.dataset.theme=p.theme=="jour"?"jour":p.theme=="auto"&&matchMedia("(prefers-color-scheme: light)").matches?"jour":"nuit";d.dataset.accent=p.accent||"chartreuse"}catch(e){}</script>
+<link rel="stylesheet" href="style.css?v=2">
+<script>try{const p=JSON.parse(localStorage.cprefs||"{}"),d=document.documentElement;d.dataset.theme=p.theme=="jour"?"jour":"nuit";d.dataset.accent=p.accent||"chartreuse";d.dataset.bubble=p.bubble||"chartreuse"}catch(e){}</script>
 </head><body class="scroll">
 <div class="bg"><i></i><i></i><i></i></div>
 <div class="adm">
@@ -17,5 +17,5 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="config.js"></script><script src="icons.js"></script><script src="core.js"></script><script src="admin.js"></script>
+<script src="config.js?v=2"></script><script src="icons.js?v=2"></script><script src="core.js?v=2"></script><script src="admin.js?v=2"></script>
 </body></html>

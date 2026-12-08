@@ -34,7 +34,7 @@ function closePop(){if(POP){POP.remove();POP=null}}
 function lightbox(src,video){const l=document.createElement("div");l.className="lb";l.innerHTML=video?`<video src="${src}" controls autoplay></video>`:`<img src="${src}" alt="">`;l.onclick=e=>{if(e.target==l)l.remove()};document.addEventListener("keydown",function k(e){if(e.key=="Escape"){l.remove();document.removeEventListener("keydown",k)}});document.body.append(l)}
 
 /* Thème & Bulles */
-function applyPrefs(p){p=p||{};const th=p.theme||"auto",ac=p.accent||"chartreuse",bb=p.bubble||"chartreuse",d=document.documentElement;const t=th=="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"jour":"nuit"):th=="jour"?"jour":"nuit";d.dataset.theme=t;d.dataset.accent=ac;d.dataset.bubble=bb;localStorage.cprefs=JSON.stringify({theme:th,accent:ac,bubble:bb})}
+function applyPrefs(p){p=p||{};const th=p.theme||"auto",ac=p.accent||"chartreuse",bb=p.bubble||"chartreuse",d=document.documentElement;const t=th=="jour"?"jour":"nuit";d.dataset.theme=t;d.dataset.accent=ac;d.dataset.bubble=bb;localStorage.cprefs=JSON.stringify({theme:th,accent:ac,bubble:bb})}
 
 /* Avatars, bannières & profils */
 const AVC=["#c4d92f","#5fd08a","#5ee1d6","#7aa7ff","#c3a6ff","#ff9ad5","#ffb36b","#ff8f82"];
