@@ -343,3 +343,23 @@ svg.logo{width:100%;height:auto;display:block}
  .tabs{flex-wrap:nowrap;overflow-x:auto}
 }
 @media(prefers-reduced-motion:reduce){.nitro,.nitro s{animation:none}}
+
+
+/* liquid glass kill switch */
+html[data-glass="off"] .glass,
+html[data-glass="off"] .btn,
+html[data-glass="off"] .bb,
+html[data-glass="off"] .pop,
+html[data-glass="off"] .toast,
+html[data-glass="off"] .rx,
+html[data-glass="off"] .tb,
+html[data-glass="off"] .recbar,
+html[data-glass="off"] .top,
+html[data-glass="off"] .cmp{
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  background:var(--bg, #0d130f)!important;
+  box-shadow:none!important;
+}
+html[data-glass="off"] .glass::before{display:none!important}
+html[data-glass="off"] .bg i{opacity:.15!important;filter:blur(40px)!important}

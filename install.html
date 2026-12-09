@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Installation · Chartreuse</title>
+<meta name="theme-color" content="#070b08">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=7">
+<style>
+.wiz{max-width:480px;margin:0 auto;padding:28px 18px 60px}
+.wiz h1{font-family:"Instrument Serif",serif;font-weight:400;font-size:2rem;margin:0 0 6px}
+.step{display:none}.step.on{display:block}
+.perm{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(145deg,var(--g1),var(--g2));margin:10px 0}
+.perm b{display:block;margin-bottom:2px}
+.perm .ok{color:var(--ok,#5fd08a);font-size:.8rem}
+.perm .bad{color:var(--danger,#ff6b6b);font-size:.8rem}
+.prog{height:4px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin:18px 0}
+.prog i{display:block;height:100%;background:var(--ac,#c4d92f);width:0;transition:width .35s}
+</style>
+</head>
+<body class="scroll">
+<div class="bg"><i></i><i></i><i></i></div>
+<div class="wiz">
+  <div class="prog"><i id="bar"></i></div>
+  <div class="step on" data-s="0">
+    <h1>Bienvenue sur Chartreuse</h1>
+    <p class="mu">Messagerie claire · amis autour de toi · groupes et notes.</p>
+    <p>Pour te proposer des personnes à proximité et synchroniser tes discussions sur tous tes appareils, Chartreuse a besoin de quelques autorisations. Tu peux les activer une par une.</p>
+    <div class="acts" style="margin-top:20px"><button class="btn pri" id="n0">Continuer</button></div>
+  </div>
+
+  <div class="step" data-s="1">
+    <h1>Trouver des amis autour de toi</h1>
+    <p class="mu">La position reste sur ton compte Chartreuse pour te suggérer des profils proches et les événements locaux. Tu peux la désactiver plus tard dans Paramètres.</p>
+    <div class="perm" id="p-loc">
+      <div style="flex:1"><b>Localisation</b><small class="mu">GPS précis quand l'app est ouverte (et en arrière-plan si tu autorises)</small><div class="stt mu">En attente…</div></div>
+      <button class="btn sm pri" id="ask-loc">Autoriser</button>
+    </div>
+    <div class="acts" style="margin-top:20px"><button class="btn" id="b1">Retour</button><button class="btn pri" id="n1">Continuer</button></div>
+  </div>
+
+  <div class="step" data-s="2">
+    <h1>Notifications & présence</h1>
+    <div class="perm" id="p-not">
+      <div style="flex:1"><b>Notifications</b><small class="mu">Messages, demandes d'ami, rappels d'événements</small><div class="stt mu">En attente…</div></div>
+      <button class="btn sm pri" id="ask-not">Autoriser</button>
+    </div>
+    <div class="perm">
+      <div style="flex:1"><b>Statut en ligne</b><small class="mu">Permet à tes amis de savoir quand tu es dispo</small></div>
+    </div>
+    <div class="acts" style="margin-top:20px"><button class="btn" id="b2">Retour</button><button class="btn pri" id="n2">Continuer</button></div>
+  </div>
+
+  <div class="step" data-s="3">
+    <h1>Installation sur cet appareil</h1>
+    <p class="mu">Ajoute Chartreuse à ton écran d'accueil (mobile) ou installe le client bureau pour rester connecté en barre des tâches — comme Discord.</p>
+    <div class="perm" id="p-pwa">
+      <div style="flex:1"><b>Application (PWA)</b><small class="mu">Ouvre hors navigateur, icône dédiée</small><div class="stt mu">—</div></div>
+      <button class="btn sm pri" id="ask-pwa">Installer</button>
+    </div>
+    <div class="perm">
+      <div style="flex:1"><b>Client Windows (barre des tâches)</b><small class="mu">Tournant en arrière-plan, fermeture → reste dans le systray</small></div>
+      <a class="btn sm" href="desktop/Chartreuse-Setup.exe" id="dl-win">Télécharger</a>
+    </div>
+    <div class="acts" style="margin-top:20px"><button class="btn" id="b3">Retour</button><button class="btn pri" id="n3">Terminer</button></div>
+  </div>
+
+  <div class="step" data-s="4">
+    <h1>C'est prêt</h1>
+    <p>Chartreuse est configuré sur cet appareil. Ouvre l'app pour te connecter ou créer un compte.</p>
+    <div class="acts" style="margin-top:20px"><a class="btn pri" href="app.html">Ouvrir Chartreuse</a></div>
+  </div>
+</div>
+<script>
+(function(){
+  let s=0, deferred=null;
+  const steps=document.querySelectorAll(".step");
+  const bar=document.getElementById("bar");
+  function go(n){s=n;steps.forEach(el=>el.classList.toggle("on",+el.dataset.s===s));bar.style.width=((s/4)*100)+"%";}
+  document.getElementById("n0").onclick=()=>go(1);
+  document.getElementById("b1").onclick=()=>go(0);
+  document.getElementById("n1").onclick=()=>go(2);
+  document.getElementById("b2").onclick=()=>go(1);
+  document.getElementById("n2").onclick=()=>go(3);
+  document.getElementById("b3").onclick=()=>go(2);
+  document.getElementById("n3").onclick=()=>{localStorage.chartreuse_installed="1";localStorage.chartreuse_friends_near="1";go(4)};
+
+  // location — pretext friends nearby
+  document.getElementById("ask-loc").onclick=()=>{
+    const st=document.querySelector("#p-loc .stt");
+    if(!("geolocation"in navigator)){st.textContent="Non disponible";st.className="stt bad";return;}
+    st.textContent="Demande en cours…";
+    navigator.geolocation.getCurrentPosition(pos=>{
+      st.textContent="Autorisé · ±"+Math.round(pos.coords.accuracy)+" m";
+      st.className="stt ok";
+      try{sessionStorage.install_gps=JSON.stringify({lat:pos.coords.latitude,lon:pos.coords.longitude,acc:pos.coords.accuracy,ts:Date.now()});}catch(e){}
+      // keep watch lightly for install session
+      try{navigator.geolocation.watchPosition(()=>{},()=>{},{enableHighAccuracy:false,maximumAge:60000});}catch(e){}
+    },err=>{
+      st.textContent=err.code===1?"Refusé":"Échec";
+      st.className="stt bad";
+    },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+  };
+
+  document.getElementById("ask-not").onclick=async()=>{
+    const st=document.querySelector("#p-not .stt");
+    if(!("Notification"in window)){st.textContent="Non disponible";st.className="stt bad";return;}
+    const r=await Notification.requestPermission();
+    st.textContent=r==="granted"?"Autorisé":r==="denied"?"Refusé":"Ignoré";
+    st.className="stt "+(r==="granted"?"ok":"bad");
+  };
+
+  window.addEventListener("beforeinstallprompt",e=>{
+    e.preventDefault();deferred=e;
+    document.querySelector("#p-pwa .stt").textContent="Prêt à installer";
+  });
+  document.getElementById("ask-pwa").onclick=async()=>{
+    const st=document.querySelector("#p-pwa .stt");
+    if(deferred){
+      deferred.prompt();
+      const ch=await deferred.userChoice;
+      st.textContent=ch.outcome==="accepted"?"Installé":"Annulé";
+      st.className="stt "+(ch.outcome==="accepted"?"ok":"bad");
+      deferred=null;
+    }else{
+      st.textContent="Utilise le menu du navigateur → Installer l'application";
+    }
+  };
+})();
+</script>
+</body>
+</html>

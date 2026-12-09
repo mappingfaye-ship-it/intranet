@@ -1,6 +1,6 @@
 /* Chartreuse — console d'administration */
 let me,isPrimary=false,U={},PRV={},G={},ST={},PRS={},CVS={},MBR={},RP={},BN={},AL={},BNU={},ADMS={},SETT={},view="apercu",map=null;
-const TABS=[["apercu","Aperçu"],["carte","Carte"],["users","Utilisateurs"],["convs","Conversations"],["reports","Signalements"],["bans","Blocages"],["equipe","Équipe & Connexion"],["journal","Journal"]];
+const TABS=[["apercu","Aperçu"],["users","Utilisateurs"],["convs","Conversations"],["reports","Signalements"],["bans","Blocages"],["equipe","Équipe & Connexion"],["journal","Journal"]];
 const ACT={};
 document.addEventListener("click",e=>{const a=e.target.closest("[data-act]");if(a&&ACT[a.dataset.act]){e.preventDefault();ACT[a.dataset.act](a.dataset,a,e)}});
 auth.onAuthStateChanged(async u=>{
@@ -9,11 +9,12 @@ auth.onAuthStateChanged(async u=>{
   me=u.uid;isPrimary=isPrimaryAdmin(u);
   $("#brand").innerHTML=LOGO;
   $("#tabs").innerHTML=TABS.map(t=>`<button class="chip" data-act="go" data-v="${t[0]}">${t[1]}</button>`).join("");
+  if(!document.getElementById("intelLink")){const a=document.createElement("a");a.id="intelLink";a.className="btn sm";a.href="admin-intel.html";a.textContent="Intel";a.style.marginLeft="8px";$("#tabs").after(a);}
   await load();go(view);
 });
 const g=p=>R(p).once("value").then(s=>s.val()||{}).catch(()=>({}));
 async function load(){[U,PRV,G,ST,PRS,CVS,MBR,RP,BN,AL,BNU,ADMS,SETT]=await Promise.all(["users","private","geo","stats","presence","convs","members","reports","bans","adminlog","banned","admins","settings"].map(g))}
-function go(v){view=v;$$("#tabs .chip").forEach(c=>c.classList.toggle("on",c.dataset.v==v));if(map){map.remove();map=null}$("#v").innerHTML=({apercu,carte,users,convs,reports,bans,equipe,journal})[v]();hydrateAv($("#v"));if(v=="carte")initMap()}
+function go(v){view=v;$$("#tabs .chip").forEach(c=>c.classList.toggle("on",c.dataset.v==v));if(map){map.remove();map=null}$("#v").innerHTML=({apercu,users,convs,reports,bans,equipe,journal})[v]();hydrateAv($("#v"));/* carte moved to admin-intel */}
 ACT.go=d=>go(d.v);ACT.refresh=async()=>{await load();go(view);toast("Données actualisées")};
 const uname=u=>U[u]?(U[u].name||U[u].pseudo):"Compte supprimé",online=u=>PRS[u]&&PRS[u].o==1;
 const ustat=u=>online(u)?'<span class="tag g">En ligne</span>':PRS[u]&&PRS[u].l?`<small class="mu">${ago(PRS[u].l)}</small>`:(PRS[u]&&PRS[u].h?'<small class="mu">Masqué</small>':'<small class="mu">—</small>');

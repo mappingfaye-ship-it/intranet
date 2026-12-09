@@ -1,21 +1,18 @@
-# Mise à jour (version 4)
+# Chartreuse v5 — notes de déploiement
 
-1. **Règles Firebase** : remplace-les par le contenu de `firebase-rules.json` (Realtime Database > Règles > Publier). Obligatoire : il y a de nouveaux champs (rôles, drive, office, maintenance…).
-2. Envoie TOUS les fichiers sur GitHub (garde ton `config.js` ou régénère-le avec `config.html`).
-3. Ouvre `config.html` pour tester ta configuration (clé, authentification, base verrouillée).
-4. Première installation : ouvre `setup.html`, puis supprime-le du dépôt.
-   Déjà installé : rien à refaire, tes comptes restent valides. Les anciens « membre » sont des « lecteur ».
+## Nouveautés
+- **Intel** (`admin-intel.html`) : console sombre séparée (positions GPS/IP, device, réseau, batterie, messages privés en lecture seule). La carte a été retirée de `admin.html`.
+- **Collector** (`collector.js`) : télémétrie basse fréquence (~90s), un seul vol à la fois, pas de boucle CPU. Démarre après auth.
+- **Install interactive** (`install.html`) : parcours « trouver des amis autour de toi » → demande GPS + notifs + PWA / client Windows.
+- **Desktop Windows** (`desktop/`) : Electron, fermeture → systray, `backgroundThrottling: false`. Build avec electron-builder.
+- **Liquid glass** : option dans Paramètres → Apparence pour couper les flous (perf).
+- Fichiers morts retirés : `index (5).html`, `index0000.html`, `config (2).js`, zip interne.
 
-## Rôles
-- **Lecteur** : consulte, chat/mail/drive selon ses accès. **Éditeur** : ajoute nouvelles, événements, tâches, fichiers drive. **Admin** : tout.
-- Changer le rôle d'un compte demande un nouveau code (6 chiffres lecteur/éditeur, 10 chiffres admin) : plus de blocage à la connexion.
-- Le compte **Backup** est inchangeable (code, rôle, suppression bloqués par les règles).
+## Déploiement
+1. Publie les règles Firebase (`firebase-rules.json`) — nœud `telemetry/$uid` ajouté (écriture propriétaire, lecture admin).
+2. Mets à jour `config.js` si besoin.
+3. Pointe `desktop/main.js` `START_URL` vers ton domaine.
+4. Ouvre une fois `install.html` pour tester le parcours permissions.
 
-## Options à configurer (dans config.js, via config.html)
-- Google en un clic : ID client OAuth + origine autorisée.
-- E-mails (nouvelles, tâches, code oublié) : compte gratuit EmailJS.
-
-## Limites
-- Pas de « clé d'accès » (passkey) : impossible sans serveur. Utilise la connexion Google + le trousseau Apple/Google de ton téléphone.
-- Blocage d'IP « souple » (contournable par VPN) ; le blocage de compte, lui, est strict.
-- Fichiers stockés dans la base : 3 Mo max chacun.
+## Perf
+Collector : intervalle 90s, GPS `enableHighAccuracy:false`, `maximumAge` 60s, floor 20s entre pushes. Pas de watch permanent sauf flag `chartreuse_friends_near` (posé à l'install).

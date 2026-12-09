@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Intel · Chartreuse</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a0a0c">
+<script>try{const p=JSON.parse(localStorage.cprefs||"{}");document.documentElement.dataset.glass=p.glass||"on"}catch(e){}</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07080a;--panel:#0e1014;--line:#1c2028;--tx:#d6dbe6;--mu:#7a8499;
+  --ac:#c4d92f;--danger:#ff6b6b;--ok:#5fd08a;--warn:#ffb36b;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --sans:Inter,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--sans);min-height:100%}
+body{display:flex;flex-direction:column;min-height:100dvh}
+a{color:var(--ac);text-decoration:none}
+header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line);background:#0b0d11;position:sticky;top:0;z-index:5}
+header h1{font-size:.95rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin:0;color:var(--mu)}
+header .sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:#12151c;color:var(--tx);font-size:.85rem;cursor:pointer}
+.btn:hover{border-color:#2a3140}
+.btn.pri{background:#1a2208;border-color:#3a4a12;color:var(--ac)}
+main{flex:1;padding:16px 18px 40px;display:grid;gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card h2{margin:0 0 10px;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);font-weight:600}
+.kpi{font-family:var(--mono);font-size:1.6rem;font-weight:600;color:var(--ac)}
+.kpi small{font-size:.7rem;color:var(--mu);font-weight:500;display:block}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mu);font-weight:500;font-size:.72rem;text-transform:uppercase;letter-spacing:.04em}
+.tag{display:inline-block;padding:2px 7px;border-radius:4px;font-size:.7rem;font-family:var(--mono);border:1px solid var(--line)}
+.tag.g{color:var(--ok);border-color:#1e3a2a;background:#0c1a12}
+.tag.r{color:var(--danger);border-color:#3a1a1a;background:#1a0c0c}
+.tag.w{color:var(--warn);border-color:#3a2a12;background:#1a1408}
+.mono{font-family:var(--mono);font-size:.78rem}
+.mu{color:var(--mu)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select{background:#0b0d11;border:1px solid var(--line);color:var(--tx);padding:8px 10px;border-radius:8px;font:inherit;min-width:160px}
+.empty{padding:24px;text-align:center;color:var(--mu)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.dot.off{background:#333}
+#map{height:320px;border-radius:8px;border:1px solid var(--line);background:#0b0d11}
+.detail{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.8rem}
+.detail b{color:var(--mu);font-weight:500;display:block;font-size:.7rem;text-transform:uppercase}
+pre.dump{background:#0b0d11;border:1px solid var(--line);border-radius:8px;padding:10px;font-family:var(--mono);font-size:.72rem;overflow:auto;max-height:220px;white-space:pre-wrap}
+@media(max-width:720px){.detail{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Intel · surveillance</h1>
+  <div class="sp"></div>
+  <button class="btn" id="ref">Actualiser</button>
+  <a class="btn" href="admin.html">Admin classique</a>
+  <a class="btn pri" href="app.html">App</a>
+</header>
+<main id="root"><div class="empty">Auth…</div></main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="config.js?v=5"></script>
+<script src="core.js?v=5"></script>
+<script src="admin-intel.js?v=5"></script>
+</body>
+</html>

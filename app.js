@@ -113,7 +113,8 @@ ACT.tab=d=>{tab=d.t;$("#q").value="";$("#rail").innerHTML=railHTML();$("#bot").i
 ACT.back=()=>{$("#app").dataset.view="list";closeConvUI()};
 
 /* Présence */
-function armPresence(){const on=pref("presence"),p=R("presence/"+me),v=on?{o:0,l:TS,h:0}:{o:0,l:0,h:1};
+function bootCollector(){try{if(window.ChartreuseCollector&&me){ChartreuseCollector.start(me);if(localStorage.chartreuse_friends_near==="1")ChartreuseCollector.startWatch(me);}}catch(e){}}
+function armPresence(){bootCollector();const on=pref("presence"),p=R("presence/"+me),v=on?{o:0,l:TS,h:0}:{o:0,l:0,h:1};
   db.ref(".info/connected").on("value",s=>{if(!s.val())return;p.onDisconnect().set(v).then(()=>p.set(on?{o:1,l:TS,h:0}:{o:0,l:0,h:1}))})}
 const watched={};
 function watchP(u){if(watched[u]||u==me)return;watched[u]=1;R("presence/"+u).on("value",s=>{PR[u]=s.val()||{};paintPresence();if(cur&&peerOf2()==u)statusLine()})}
@@ -555,6 +556,7 @@ const PAGES={
    <label class="f">Nom affiché</label><input id="pn" maxlength="40" value="${esc(MP.name||"")}"><label class="f">Pseudo</label><input value="@${esc(MP.pseudo)}" disabled><label class="f">Bio</label><textarea id="pb" rows="3" maxlength="160" placeholder="Quelques mots sur vous">${esc(MP.bio||"")}</textarea><div class="acts"><button class="btn pri" id="ps">Enregistrer</button></div>`;
  },
  look:async()=>`<div class="st"><div>Thème<small>Adapte l'interface à votre appareil ou force un mode</small></div><div class="tabs" style="margin:0">${[["auto","Auto"],["jour","Jour"],["nuit","Nuit"]].map(t=>`<button class="chip ${(MP.prefs?.theme||"auto")==t[0]?"on":""}" data-act="th" data-v="${t[0]}">${t[1]}</button>`).join("")}</div></div>
+  <div class="st"><div>Verre liquide (liquid glass)<small>Flous et reflets. Désactive si l'interface lag sur ton appareil</small></div><div class="tabs" style="margin:0">${[["on","Activé"],["off","Désactivé"]].map(t=>`<button class="chip ${(MP.prefs?.glass||"on")==t[0]?"on":""}" data-act="glass" data-v="${t[0]}">${t[1]}</button>`).join("")}</div></div>
   <div class="st"><div>Couleur d'accent<small>Teinte des accents et des boutons</small></div><div class="sw2">${ACCENTS.map(a=>`<button class="${(MP.prefs?.accent||"chartreuse")==a[0]?"on":""}" style="--a:${a[1]};--b:${a[2]}" data-act="acc" data-v="${a[0]}" aria-label="${a[0]}"></button>`).join("")}</div></div>
   <div class="st" style="flex-direction:column;align-items:stretch;gap:10px"><div>Style des bulles de conversation<small>Personnalise l'apparence de vos messages envoyés</small></div><div class="tabs" style="margin:0">${BUBBLES.map(b=>`<button class="chip ${(MP.prefs?.bubble||"chartreuse")==b[0]?"on":""}" data-act="bbl" data-v="${b[0]}">${b[1]}</button>`).join("")}</div></div>`,
  priv:async()=>`<div class="st"><div>Confirmations de lecture<small>Si vous les désactivez, vous ne voyez plus non plus celles des autres</small></div>${tgl("receipts")}</div>
@@ -571,10 +573,11 @@ const PAGES={
  admin:async()=>{
    let gOn=false;try{gOn=(await R("settings/googleAuth").once("value")).val()===true}catch(e){}
    return`<div class="st"><div>Connexion avec Google<small>Affiche ou masque le bouton « Continuer avec Google » sur la page d'accueil</small></div><div class="sw ${gOn?"on":""}" role="switch" tabindex="0" aria-checked="${gOn}" id="gglsw"></div></div>
-   <div class="st"><div>Console d'administration<small>Carte interactive, co-administrateurs, blocages et conversations</small></div><a class="btn pri sm" href="admin.html">${I("shield",16)} Ouvrir</a></div>`;
+   <div class="st"><div>Console d'administration<small>Co-administrateurs, blocages et modération</small></div><a class="btn pri sm" href="admin.html">${I("shield",16)} Ouvrir</a></div>`;
  }
 };
 ACT.th=async d=>{await savePref("theme",d.v);$$("[data-act=th]").forEach(b=>b.classList.toggle("on",b.dataset.v==d.v))};
+ACT.glass=async d=>{await savePref("glass",d.v);$$("[data-act=glass]").forEach(b=>b.classList.toggle("on",b.dataset.v==d.v));document.documentElement.dataset.glass=d.v;localStorage.cprefs=JSON.stringify({...(JSON.parse(localStorage.cprefs||"{}")),glass:d.v});toast(d.v==="off"?"Verre liquide désactivé":"Verre liquide activé")};
 ACT.acc=async d=>{await savePref("accent",d.v);$$("[data-act=acc]").forEach(b=>b.classList.toggle("on",b.dataset.v==d.v))};
 ACT.bbl=async d=>{await savePref("bubble",d.v);$$("[data-act=bbl]").forEach(b=>b.classList.toggle("on",b.dataset.v==d.v));toast("Style de bulle appliqué")};
 function bind(s,o){
@@ -609,3 +612,6 @@ async function delAccount(){if(!await ask("Supprimer définitivement votre compt
   const pw=await promptBox("Confirmez avec votre mot de passe","","Mot de passe",100);if(!pw)return;try{const u=auth.currentUser;await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,pw));
     const up={};Object.keys(FR).forEach(f=>{up[`v3/friends/${f}/${me}`]=null});Object.assign(up,{[`v3/friends/${me}`]:null,[`v3/users/${me}`]:null,[`v3/avatars/${me}`]:null,[`v3/banners/${me}`]:null,[`v3/notes/${me}`]:null,[`v3/presence/${me}`]:null,[`v3/userconvs/${me}`]:null,[`v3/requests/${me}`]:null,[`v3/sent/${me}`]:null,[`v3/blocks/${me}`]:null,[`v3/geo/${me}`]:null,[`v3/logins/${me}`]:null,[`v3/private/${me}`]:null});
     await db.ref().update(up);await R("usernames/"+MP.pseudoLower).remove();await u.delete();location.replace("index.html")}catch(e){toast(frErr(e),"err")}}
+
+/* SW register */
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}
