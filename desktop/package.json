@@ -1,7 +1,7 @@
 {
   "name": "chartreuse-desktop",
   "version": "1.0.0",
-  "description": "Chartreuse client — systray, background presence",
+  "description": "Chartreuse client \u2014 systray, background presence",
   "main": "main.js",
   "author": "Chartreuse",
   "license": "UNLICENSED",
@@ -13,10 +13,19 @@
   "build": {
     "appId": "app.chartreuse.desktop",
     "productName": "Chartreuse",
-    "directories": { "output": "dist" },
+    "directories": {
+      "output": "dist"
+    },
     "win": {
-      "target": ["nsis", "portable"],
-      "icon": "icon.ico"
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false
     },
     "nsis": {
       "oneClick": false,
@@ -24,11 +33,15 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Chartreuse"
+    },
+    "portable": {
+      "artifactName": "Chartreuse-Setup.exe"
     }
   },
-  "dependencies": {},
   "devDependencies": {
     "electron": "^28.0.0",
     "electron-builder": "^24.9.1"
-  }
+  },
+  "keywords": [],
+  "type": "commonjs"
 }

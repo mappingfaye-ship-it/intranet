@@ -2,7 +2,7 @@
 const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, shell } = require("electron");
 const path = require("path");
 
-const START_URL = process.env.CHARTREUSE_URL || "https://YOUR-HOST/app.html";
+const START_URL = process.env.CHARTREUSE_URL || "https://intranet.team-mapping.work/app.html";
 let mainWindow = null;
 let tray = null;
 let quitting = false;
