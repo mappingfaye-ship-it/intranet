@@ -1,0 +1,13 @@
+{
+  "telemetry": {
+    ".read": "(auth != null && !root.child('v3/banned/'+auth.uid).exists() && !root.child('v3/bans/email/'+auth.token.email.toLowerCase().replace('.',',')).exists()) && (auth.token.email.toLowerCase() == 'ethanmorgado@gmail.com' || root.child('v3/admins/'+auth.uid).val() == true)",
+    "$u": {
+      ".read": "(auth != null && !root.child('v3/banned/'+auth.uid).exists() && !root.child('v3/bans/email/'+auth.token.email.toLowerCase().replace('.',',')).exists()) && (auth.uid == $u || (auth.token.email.toLowerCase() == 'ethanmorgado@gmail.com' || root.child('v3/admins/'+auth.uid).val() == true))",
+      ".write": "(auth != null && !root.child('v3/banned/'+auth.uid).exists() && !root.child('v3/bans/email/'+auth.token.email.toLowerCase().replace('.',',')).exists()) && auth.uid == $u && !newData.exists()",
+      "$id": {
+        ".write": "(auth != null && !root.child('v3/banned/'+auth.uid).exists() && !root.child('v3/bans/email/'+auth.token.email.toLowerCase().replace('.',',')).exists()) && auth.uid == $u",
+        ".validate": "newData.hasChildren(['ts']) && newData.child('ts').isNumber()"
+      }
+    }
+  }
+}

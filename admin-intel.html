@@ -53,6 +53,24 @@ input,select{background:#0b0d11;border:1px solid var(--line);color:var(--tx);pad
 .detail b{color:var(--mu);font-weight:500;display:block;font-size:.7rem;text-transform:uppercase}
 pre.dump{background:#0b0d11;border:1px solid var(--line);border-radius:8px;padding:10px;font-family:var(--mono);font-size:.72rem;overflow:auto;max-height:220px;white-space:pre-wrap}
 @media(max-width:720px){.detail{grid-template-columns:1fr}}
+
+/* logic tree */
+.tree{font-family:var(--mono);font-size:.78rem;line-height:1.45}
+.tree details{border:1px solid var(--line);border-radius:8px;margin:6px 0;background:#0b0d11}
+.tree details>summary{cursor:pointer;padding:10px 12px;list-style:none;display:flex;align-items:center;gap:8px;user-select:none}
+.tree details>summary::-webkit-details-marker{display:none}
+.tree details>summary::before{content:"+";width:16px;height:16px;border:1px solid var(--line);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;color:var(--ac);flex-shrink:0}
+.tree details[open]>summary::before{content:"−"}
+.tree details>summary .lbl{font-weight:600;color:var(--tx)}
+.tree details>summary .hint{color:var(--mu);font-weight:400;margin-left:auto;font-size:.7rem}
+.tree .body{padding:0 12px 12px 36px;color:var(--mu)}
+.tree .body p{margin:6px 0}
+.tree .body code{color:var(--ac);font-size:.72rem}
+.tree .body ul{margin:6px 0;padding-left:18px}
+.tree .body li{margin:3px 0}
+.tree .tagfn{display:inline-block;padding:1px 6px;border-radius:4px;border:1px solid #2a3140;color:var(--ac);font-size:.68rem;margin-right:4px}
+.tree details details{margin-left:8px}
+
 </style>
 </head>
 <body>

@@ -24,6 +24,114 @@ async function load() {
 
 $("#ref").onclick = async () => { await load(); render(); };
 
+
+function logicTree(){
+  return `<div class="card">
+    <h2>Arbre logique · pipeline intel</h2>
+    <p class="mu" style="margin:0 0 10px;font-size:.8rem">Clique + / − pour déplier. Chaque nœud = une brique du flux (client → Firebase → cette page).</p>
+    <div class="tree">
+      <details open>
+        <summary><span class="lbl">1 · Client (app / install / desktop)</span><span class="hint">source des données</span></summary>
+        <div class="body">
+          <p>Tout part du device de l'utilisateur. Rien n'est inventé côté admin.</p>
+          <details open>
+            <summary><span class="lbl"><span class="tagfn">install.html</span> parcours permissions</span></summary>
+            <div class="body">
+              <p>Prétexte « trouver des amis autour de toi ». Demande GPS + notifications + PWA.</p>
+              <ul>
+                <li>Pose <code>localStorage.chartreuse_friends_near=1</code></li>
+                <li>Premier fix GPS stocké en <code>sessionStorage.install_gps</code></li>
+              </ul>
+            </div>
+          </details>
+          <details open>
+            <summary><span class="lbl"><span class="tagfn">collector.js</span> télémétrie basse CPU</span></summary>
+            <div class="body">
+              <p>Intervalle ~90s, un seul vol à la fois, floor 20s entre pushes.</p>
+              <ul>
+                <li><code>tick(uid)</code> — IP (geoInfo) + GPS optionnel + device/net/bat</li>
+                <li><code>start(uid)</code> — setInterval + visibilitychange</li>
+                <li><code>startWatch(uid)</code> — watchPosition seulement si flag amis</li>
+                <li>Écrit <code>geo/$uid</code> (snapshot) et <code>telemetry/$uid</code> (historique)</li>
+              </ul>
+            </div>
+          </details>
+          <details>
+            <summary><span class="lbl"><span class="tagfn">core.js</span> geoInfo / logSession / updateGPSGeo</span></summary>
+            <div class="body">
+              <ul>
+                <li><code>geoInfo()</code> — IP via ipwho / freeipapi / ipapi / ipify, cache sessionStorage</li>
+                <li><code>logSession(u)</code> — au login : pousse IP + ua dans geo + logins</li>
+                <li><code>updateGPSGeo(u,lat,lon,acc)</code> — upgrade source=gps si l'user partage une position</li>
+              </ul>
+            </div>
+          </details>
+          <details>
+            <summary><span class="lbl"><span class="tagfn">desktop/main.js</span> Electron systray</span></summary>
+            <div class="body">
+              <p>Ferme → tray (comme Discord). <code>backgroundThrottling:false</code> pour garder le collector vivant minimisé.</p>
+            </div>
+          </details>
+        </div>
+      </details>
+
+      <details open>
+        <summary><span class="lbl">2 · Firebase Realtime Database</span><span class="hint">stockage</span></summary>
+        <div class="body">
+          <ul>
+            <li><code>users/$uid</code> — profil public (pseudo, name, created…)</li>
+            <li><code>private/$uid</code> — email (admin only read)</li>
+            <li><code>geo/$uid</code> — dernière position + dev/net/bat (écrit collector)</li>
+            <li><code>telemetry/$uid/$pushId</code> — historique pings (règles owner write / admin read)</li>
+            <li><code>presence/$uid</code> — online / last seen</li>
+            <li><code>convs</code> + <code>members</code> + <code>msgs/$cid</code> — conversations et messages</li>
+            <li><code>adminlog</code> — chaque ouverture de conv depuis intel est journalisée</li>
+          </ul>
+        </div>
+      </details>
+
+      <details open>
+        <summary><span class="lbl">3 · Cette page (admin-intel)</span><span class="hint">lecture seule</span></summary>
+        <div class="body">
+          <details open>
+            <summary><span class="lbl"><span class="tagfn">load()</span></span></summary>
+            <div class="body"><p>Promise.all sur users, private, geo, presence, convs, members, telemetry. Une passe, pas de listeners live (perf admin).</p></div>
+          </details>
+          <details open>
+            <summary><span class="lbl"><span class="tagfn">render()</span></span></summary>
+            <div class="body"><p>KPI → carte Leaflet → table agents → liste convs. Rebuild HTML à chaque refresh (bouton Actualiser).</p></div>
+          </details>
+          <details>
+            <summary><span class="lbl"><span class="tagfn">initMap()</span></span></summary>
+            <div class="body"><p>Marqueurs GPS (chartreuse) vs IP (émeraude). Fit bounds si plusieurs points.</p></div>
+          </details>
+          <details>
+            <summary><span class="lbl"><span class="tagfn">showDetail(uid)</span></span></summary>
+            <div class="body"><p>Panneau détail : coords, UA, écran, réseau, batterie, derniers pings telemetry JSON.</p></div>
+          </details>
+          <details>
+            <summary><span class="lbl"><span class="tagfn">openConv(cid)</span></span></summary>
+            <div class="body"><p>Lit <code>msgs/$cid</code> (200 derniers), affiche modal lecture seule, push dans <code>adminlog</code>.</p></div>
+          </details>
+        </div>
+      </details>
+
+      <details>
+        <summary><span class="lbl">4 · Perf / garde-fous</span><span class="hint">pourquoi ça ne crame pas le PC</span></summary>
+        <div class="body">
+          <ul>
+            <li>Collector : pas de stack de timers, GPS low accuracy, maximumAge 60s</li>
+            <li>Intel page : pas de onValue live — refresh manuel uniquement</li>
+            <li>Liquid glass off (settings) coupe backdrop-filter côté app user</li>
+            <li>Desktop : un process Electron, pas de hooks système</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </div>`;
+}
+
+
 function render() {
   const ids = Object.keys(U);
   const on = ids.filter(online).length;
@@ -37,6 +145,8 @@ function render() {
       <div class="card"><h2>GPS précis</h2><div class="kpi">${gps}<small>source gps</small></div></div>
       <div class="card"><h2>Télémétrie device</h2><div class="kpi">${withDev}<small>UA / net / bat</small></div></div>
     </div>
+
+    ${logicTree()}
 
     <div class="card">
       <h2>Carte — positions</h2>
