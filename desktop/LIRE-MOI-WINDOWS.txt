@@ -1,0 +1,16 @@
+Chartreuse Desktop — Windows x64
+================================
+
+Fichier : Chartreuse-Windows.zip (~251 Mo)
+
+1. Télécharge et dézippe
+2. Ouvre le dossier `app`
+3. Double-clic sur Chartreuse.exe
+
+Comportement :
+- Fermer la fenêtre = reste en barre des tâches (systray), comme Discord
+- Clic droit sur l’icône tray → Quitter pour vraiment fermer
+- URL chargée : https://intranet.team-mapping.work/app.html
+
+Le dossier `app` doit rester entier (exe + dll + resources).
+Ne déplace pas seulement le .exe tout seul.

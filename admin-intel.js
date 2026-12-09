@@ -2,10 +2,10 @@
  * Auth resilient: never stuck on "Auth…" forever. Absolute olliE. */
 let me, isPrimary = false;
 let U = {}, PRV = {}, G = {}, PRS = {}, CVS = {}, MBR = {}, TEL = {}, HAR = {}, map = null;
-const $ = s => document.querySelector(s);
-const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+/* $ and esc come from core.js — do NOT redeclare (breaks the whole page) */
 const uname = u => U[u] ? (U[u].name || U[u].pseudo) : "—";
 const online = u => PRS[u] && PRS[u].o == 1;
+const $id = id => document.getElementById(id);
 const g = (p, ms = 12000) => {
   const p1 = R(p).once("value").then(s => s.val() || {}).catch(e => {
     console.warn("intel read fail", p, e && e.message);
